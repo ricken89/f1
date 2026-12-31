@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Test czterech kolorów</title>
+<meta name="description" content="24 pytania o to, jak rozmawiasz i jak reagujesz pod presją. Na końcu dostajesz swój kolor i wskazówki do rozmowy z pozostałymi.">
+<style>
+@font-face{font-family:SG;src:url(font-latin.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:SG;src:url(font-latin-ext.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+:root{color-scheme:light;--ink:#16181d;--mute:#5a606b;--line:#d5d8de;--bg:#fff;--soft:#f3f4f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.55 SG,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:clamp(38px,7.5vw,68px);line-height:1.02;letter-spacing:-.03em;font-weight:800;margin:0 0 20px;text-wrap:balance}
+h2{font-size:clamp(25px,4vw,34px);line-height:1.15;letter-spacing:-.02em;font-weight:750;margin:60px 0 14px;text-wrap:balance}
+h3{font-size:19px;font-weight:700;margin:26px 0 6px}
+h1:focus,h2:focus{outline:none}
+p{margin:0 0 14px;max-width:62ch}
+ul{margin:0;padding-left:20px;max-width:62ch}li{margin:6px 0}
+.mute{color:var(--mute);font-size:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.go{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:15px 26px;font-weight:700;margin:8px 10px 8px 0}
+.go:hover{background:#363b45}
+.plain{background:none;border:1.5px solid var(--ink);border-radius:8px;padding:13.5px 22px;font-weight:600;margin:8px 10px 8px 0}
+.plain:hover{background:var(--soft)}
+.link{background:none;border:0;padding:12px 0;text-decoration:underline;text-underline-offset:4px;color:var(--mute)}
+.R{--c:#c4122f;--t:#fff}.Y{--c:#f7bd16;--t:#16181d}.G{--c:#1c7a4b;--t:#fff}.B{--c:#15508f;--t:#fff}
+.voices{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:34px 0 10px}
+.voices div{background:var(--c);color:var(--t);padding:22px 20px;min-height:136px;font-size:clamp(17px,2.6vw,22px);line-height:1.3;font-weight:600;border-radius:6px}
+.prog{display:flex;gap:3px;margin:0 0 34px}.prog i{flex:1;height:6px;background:var(--line);border-radius:3px}.prog i.on{background:var(--ink)}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:18px;margin:0 0 10px;line-height:1.35;min-height:62px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{background:var(--ink);color:#fff;border-color:var(--ink);cursor:default}
+.opt b{font-size:14px;font-weight:600;white-space:nowrap}
+.ask{min-height:2.4em;margin-top:0}
+.hero{background:var(--c);color:var(--t);border-radius:10px;padding:clamp(24px,5vw,44px)}
+.hero h1{margin-bottom:14px}.hero p{margin:0}
+.bar{display:grid;grid-template-columns:104px 1fr 52px;gap:12px;align-items:center;margin:10px 0}
+.bar span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.track{background:var(--soft);height:26px;border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--c)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.pick button{border:2px solid var(--c);background:#fff;border-radius:8px;padding:10px 16px;font-weight:650}
+.pick button[aria-pressed=true]{background:var(--c);color:var(--t)}
+.say{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.say div{background:var(--soft);padding:16px 18px;border-radius:8px}.say b{display:block;font-size:15px;color:var(--mute);font-weight:600;margin-bottom:4px}
+.say .ok{background:var(--c);color:var(--t)}.say .ok b{color:inherit}
+footer{border-top:1px solid var(--line);margin-top:64px;padding-top:18px}
+@media(max-width:560px){main{padding-top:26px}.say{grid-template-columns:1fr;gap:8px}.voices div{padding:16px 14px}.bar{grid-template-columns:84px 1fr 46px}}
+@media print{.noprint{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main id="app"><h1>Test czterech kolorów</h1><noscript>Test potrzebuje włączonego JavaScriptu.</noscript></main>
+<script>
+const K=["R","Y","G","B"];
+const N={R:"Czerwony",Y:"Żółty",G:"Zielony",B:"Niebieski"};
+const INS={R:"czerwonym",Y:"żółtym",G:"zielonym",B:"niebieskim"};
+
+// Każdy zestaw: [czerwony, żółty, zielony, niebieski]. 0-15 codzienność, 16-23 presja.
+const Q=[
+["Mówię wprost, o co mi chodzi","Opowiadam i lubię, gdy jest wesoło","Najpierw słucham, potem mówię","Zanim coś powiem, sprawdzam, czy to prawda"],
+["Decyduję szybko i idę dalej","Wybieram to, co mnie cieszy","Pytam bliskich, czy im to pasuje","Porównuję opcje, zanim wybiorę"],
+["Na wyjeździe chcę dużo zobaczyć i zaliczyć","Na wyjeździe zdaję się na to, co przyniesie dzień","Na wyjeździe chcę spokoju i czasu razem","Na wyjeździe mam sprawdzone godziny, ceny i trasę"],
+["Lubię wygrywać","Lubię być wśród ludzi","Lubię, gdy wszyscy żyją w zgodzie","Lubię, gdy wszystko jest dopracowane"],
+["Duży zakup: biorę to, co działa, i mam z głowy","Duży zakup: biorę to, co od razu mi się spodobało","Duży zakup: biorę to, co posłuży całej rodzinie","Duży zakup: czytam opinie i parametry"],
+["Denerwuje mnie, gdy ktoś się guzdrze","Denerwuje mnie nuda i sztywna atmosfera","Denerwuje mnie, gdy ktoś podnosi głos","Denerwuje mnie bałagan i niedokładność"],
+["W grupie przejmuję ster","W grupie rozkręcam towarzystwo","W grupie pilnuję, żeby nikt nie został z boku","W grupie obserwuję i odzywam się, gdy mam coś konkretnego"],
+["Wiadomości piszę krótko, same konkrety","W wiadomościach lubię emotki i żarty","W wiadomościach pytam, co słychać","Wiadomość czytam jeszcze raz przed wysłaniem"],
+["Problem? Działam od razu","Problem? Szukam nietypowego wyjścia","Problem? Rozmawiam z kimś bliskim","Problem? Szukam przyczyny"],
+["Chcę, żeby ludzie cenili mnie za skuteczność","Chcę, żeby ludzie cenili mnie za energię","Chcę, żeby ludzie mogli na mnie polegać","Chcę, żeby ludzie cenili mnie za wiedzę"],
+["Zmiana planów: dobra, jeśli tak będzie szybciej","Zmiana planów: super, coś się dzieje","Zmiana planów: wolę wiedzieć wcześniej, żeby się oswoić","Zmiana planów: muszę wiedzieć, z czego wynika"],
+["Wolny wieczór: załatwiam zaległą sprawę","Wolny wieczór: wychodzę do znajomych","Wolny wieczór: siedzę w domu z bliskimi","Wolny wieczór: książka, serial albo własny projekt w ciszy"],
+["Mówię, co myślę, nawet gdy komuś się to nie spodoba","Mówię dużo i często z gestami","Mówię spokojnie i nie przerywam","Mówię mało, za to dokładnie"],
+["Stawiam sobie ambitne cele","Mam mnóstwo pomysłów naraz","Mam swoje stałe zwyczaje i dobrze mi z nimi","Mam listę i odhaczam po kolei"],
+["Prezent kupuję szybko, prosto z głowy","Prezent ma zaskoczyć i rozbawić","Prezent ma pokazać, że pamiętam, co ktoś lubi","Prezent wybieram długo, żeby był trafiony"],
+["Chcę usłyszeć: zrobione","Chcę usłyszeć: świetny pomysł","Chcę usłyszeć: dobrze, że jesteś","Chcę usłyszeć: to jest dokładnie zrobione"],
+["W kłótni chcę rozstrzygnąć sprawę od razu","W kłótni mówię, co czuję, i szybko mi przechodzi","W kłótni ustępuję, żeby był spokój","W kłótni milknę i muszę to przemyśleć"],
+["W stresie zaczynam rozkazywać","W stresie robię dziesięć rzeczy naraz","W stresie mówię, że wszystko w porządku, choć nie jest","W stresie sprawdzam wszystko po kilka razy"],
+["Krytyka: odpowiadam od razu","Krytyka: biorę ją do siebie, potem obracam w żart","Krytyka: długo ją przeżywam, ale nic nie mówię","Krytyka: proszę o konkretny przykład"],
+["Gdy brakuje czasu, tnę wszystko, co zbędne","Gdy brakuje czasu, improwizuję","Gdy brakuje czasu, proszę o pomoc albo pomagam innym","Gdy brakuje czasu, denerwuję się, że wyjdzie niedokładnie"],
+["Gdy ktoś mnie naciska, naciskam mocniej","Gdy ktoś mnie naciska, zagaduję albo zmieniam temat","Gdy ktoś mnie naciska, przytakuję, ale i tak robię po swojemu","Gdy ktoś mnie naciska, żądam uzasadnienia"],
+["Po ciężkim dniu muszę coś zrobić, żeby odreagować","Po ciężkim dniu muszę się wygadać","Po ciężkim dniu potrzebuję ciepła i spokoju","Po ciężkim dniu potrzebuję pobyć bez towarzystwa"],
+["Gdy coś się nie uda, robię to jeszcze raz, inaczej","Gdy coś się nie uda, szukam dobrych stron","Gdy coś się nie uda, martwię się, czy ktoś nie ucierpiał","Gdy coś się nie uda, ustalam, gdzie był błąd"],
+["Najgorzej, gdy tracę kontrolę","Najgorzej, gdy ktoś mnie ignoruje","Najgorzej, gdy bliscy są skłóceni","Najgorzej, gdy ktoś zarzuca mi błąd, którego nie ma"]
+];
+
+const P={
+R:{lead:"Idziesz prosto do celu. Decydujesz szybko, mówisz wprost i nie lubisz czekać.",
+ plus:["Bierzesz odpowiedzialność i ruszasz sprawy, które inni odkładają.","Mówisz jasno, więc nikt nie musi zgadywać, czego chcesz.","Presja raczej Cię napędza, niż paraliżuje."],
+ minus:["Rozmowa o zadaniu może brzmieć jak polecenie, choć nie miało tak być.","Kończysz zdania za innych i nie słyszysz drugiej połowy.","Milczenie bierzesz za zgodę, a często to dopiero namysł."],
+ str:"Pod presją przyspieszasz, podnosisz głos i przejmujesz stery. Pomaga krótka przerwa i jedno pytanie, zanim wydasz decyzję.",
+ need:"konkretów, tempa i jasnej odpowiedzi"},
+Y:{lead:"Wnosisz energię. Lubisz ludzi, rozmowę i nowe pomysły, a nastrój w pokoju zmienia się, gdy wchodzisz.",
+ plus:["Łatwo nawiązujesz kontakt i wciągasz innych.","Widzisz możliwości tam, gdzie inni widzą kłopot.","Szybko wybaczasz i nie chowasz urazy."],
+ minus:["Obiecujesz więcej, niż zmieści się w tygodniu.","W połowie jednego tematu zaczynasz trzeci.","Szczegóły i terminy uciekają."],
+ str:"Pod presją robi się głośno i chaotycznie, a brak uwagi boli podwójnie. Pomaga spisanie trzech spraw na dziś i ktoś, kto wysłucha.",
+ need:"uwagi, lekkości i miejsca na opowieść"},
+G:{lead:"Dbasz o ludzi i o spokój. Słuchasz uważnie, pamiętasz, co dla kogo ważne, i można na Tobie polegać.",
+ plus:["Ludzie czują się przy Tobie bezpiecznie.","Dotrzymujesz słowa bez przypominania.","Łagodzisz spory, zanim się rozpalą."],
+ minus:["Mówisz „wszystko mi jedno”, gdy wcale tak nie jest.","Zbierasz żal po cichu i wylewa się naraz.","Zwlekasz ze zmianą, nawet dobrą."],
+ str:"Pod presją przytakujesz i zamykasz się w sobie. Pomaga powiedzenie jednej prośby na głos, zanim urośnie do żalu.",
+ need:"ciepła, spokojnego tonu i czasu"},
+B:{lead:"Myślisz, zanim powiesz. Lubisz porządek, fakty i rzeczy zrobione dokładnie.",
+ plus:["Wychwytujesz błędy, które inni przeoczą.","Twoje zdanie jest przemyślane, więc warto na nie poczekać.","Pilnujesz planu i umów."],
+ minus:["Z zewnątrz namysł wygląda jak chłód albo obraza.","Szukasz idealnej opcji tak długo, że dobra ucieka.","Poprawiasz szczegół, gdy ktoś chciał się tylko podzielić."],
+ str:"Pod presją milkniesz, sprawdzasz wszystko po raz trzeci i ostrzej oceniasz innych. Pomaga powiedzenie wprost: „potrzebuję godziny, wrócę do tego”.",
+ need:"faktów, czasu do namysłu i ciszy"}
+};
+
+// Jak mówić DO danego koloru
+const T={
+R:{do:["Zacznij od wniosku, szczegóły podaj, gdy o nie zapyta.","Daj dwie opcje i powiedz, którą wybierasz.","Mów wprost, czego chcesz i na kiedy.","Gdy się nie zgadzasz, powiedz to spokojnie i od razu. Uszanuje to."],
+ no:["Długi wstęp i krążenie wokół tematu.","Aluzje. Nie wyłapie ich albo zirytują.","Branie szybkiego tonu za atak. Zwykle chodzi o sprawę."],
+ bad:"No bo wiesz, chodzi mi po głowie ten weekend i w sumie nie wiem…",ok:"Chcę w sobotę jechać w góry. Wyjazd o 8 czy o 9?",
+ fight:"Nie przebijaj głośnością. Powiedz jedno zdanie o tym, co Ci przeszkadza, i jedno o tym, co ma się zmienić."},
+Y:{do:["Zacznij od człowieka, potem sprawa.","Pokaż, że słuchasz: reaguj, dopytuj, śmiej się.","Chwal pomysł, zanim zaczniesz go sprawdzać.","Ustalenia zapisz potem w jednej wiadomości."],
+ no:["Gaszenie pomysłu w pierwszym zdaniu.","Zasypywanie tabelą i szczegółami.","Chłód i odpowiadanie półsłówkami."],
+ bad:"To się nie uda, policz sobie koszty.",ok:"Fajne, podoba mi się! Zobaczmy razem, ile by to kosztowało.",
+ fight:"Daj się wygadać do końca. Emocja zwykle opada szybko, dopiero wtedy ustalajcie, co dalej."},
+G:{do:["Zwolnij i mów spokojnie.","Pytaj o zdanie i poczekaj na odpowiedź, także drugi raz.","Uprzedzaj o zmianach wcześniej.","Doceniaj drobiazgi, które robi po cichu."],
+ no:["Stawianie przed faktem dokonanym.","Naciskanie na decyzję tu i teraz.","Wierzenie od razu w „nic się nie stało”."],
+ bad:"Zapisałem nas na sobotę, bądź gotowa o 8.",ok:"Myślę o wyjeździe w sobotę. Pasuje Ci, czy wolisz odpocząć?",
+ fight:"Ścisz głos i zapewnij, że między Wami jest dobrze. Potem zapytaj: „co Cię w tym najbardziej boli?”."},
+B:{do:["Podaj fakty: co, kiedy, ile i dlaczego.","Uprzedź o temacie i daj czas do namysłu.","Pytaj o konkret i nie przerywaj ciszy po pytaniu.","Dotrzymuj ustaleń co do godziny. To buduje zaufanie bardziej niż słowa."],
+ no:["Żądanie decyzji od ręki.","Przesada w stylu „zawsze” i „nigdy”. Zacznie szukać wyjątków.","Branie milczenia za obrazę albo zgodę."],
+ bad:"Bierzemy to auto, decyduj, szkoda czasu!",ok:"Mam dwa auta, wysłałem Ci ceny i przebiegi. Zerkniesz i pogadamy jutro wieczorem?",
+ fight:"Mów o jednym zdarzeniu, bez uogólnień. Zaproponuj przerwę i podaj godzinę powrotu do rozmowy, a potem naprawdę wróć."}
+};
+
+// Co zgrzyta w parze: klucz = ja + rozmówca
+const F={
+RR:"Oboje chcecie mieć ostatnie słowo. Podzielcie się obszarami: w jednym decydujesz Ty, w drugim druga strona, bez poprawiania po sobie.",
+RY:"Oboje jesteście szybcy. Ty chcesz skończyć temat, druga strona chce go przeżyć. Daj pięć minut na opowieść, zanim zapytasz „i co z tego wynika?”.",
+RG:"Twoje normalne tempo druga strona odbiera jako nacisk i dla świętego spokoju mówi „dobrze”. To nie zawsze jest zgoda. Dopytaj drugi raz, łagodniej.",
+RB:"Najtrudniejsza para pod względem tempa. Ty decydujesz w minutę, druga strona potrzebuje danych i czasu. Im mocniej naciskasz, tym bardziej milknie, więc naciskasz jeszcze mocniej. Przerywasz to koło, gdy podajesz fakty i termin, a potem czekasz.",
+YR:"Ty zaczynasz od historii, druga strona czeka na puentę. Powiedz najpierw wniosek, a historię zostaw na chwilę luzu.",
+YY:"Jest wesoło i nic nie jest zapisane. Umówcie się, kto pilnuje terminów, i zmieniajcie się co tydzień.",
+YG:"Dobrze Wam razem, ale mówisz za dwoje. Zostaw ciszę, bo druga strona sama się w nią nie wepchnie.",
+YB:"Rzucasz luźny pomysł, a druga strona traktuje go jak plan i zaczyna sprawdzać. Mów od razu: „to tylko pomysł” albo „to już na serio”.",
+GR:"Odkładasz trudne zdanie, a druga strona nie domyśli się, że coś jest nie tak. Powiedz to krótko i wprost. Ta osoba woli usłyszeć „nie” niż zgadywać.",
+GY:"Druga strona zapala się i leci dalej, a Ty zostajesz z obowiązkami. Mów „w to nie wchodzę” od razu, zanim zgodzisz się z uprzejmości.",
+GG:"Oboje pytacie „a Ty co wolisz?” i nikt nie decyduje. Umówcie się, że każde z Was najpierw mówi swoją wersję.",
+GB:"Oboje jesteście spokojni, więc problemy leżą nieruszone. Ty czekasz na ciepłe słowo, druga strona pokazuje troskę czynem. Powiedz wprost, że słowa też są Ci potrzebne.",
+BR:"Druga strona chce wyniku, Ty zaczynasz od uzasadnienia. Zacznij od swojej odpowiedzi. Gdy potrzebujesz czasu, podaj godzinę: „odpowiem o 20”. Samo milczenie zostanie odebrane jako unik.",
+BY:"Poprawiasz szczegół w opowieści i druga strona gaśnie. Najpierw się uciesz, a sprostowanie zostaw, chyba że od niego coś zależy.",
+BG:"Twoja uwaga o fakcie może zabrzmieć jak ocena człowieka. Dodaj jedno ciepłe zdanie na początku, nawet jeśli Tobie wydaje się oczywiste.",
+BB:"Rozmowa jest rzeczowa i dokładna, ale decyzja się odwleka. Ustalcie z góry, ile czasu szukacie i kiedy wybieracie."
+};
+
+const app=document.getElementById("app");
+let a=[],most=null,me=null,you=null,res=null;
+const load=()=>{try{const v=JSON.parse(localStorage.getItem("kolory")||"[]");return Array.isArray(v)&&v.length<=Q.length&&v.every(x=>/^[RYGB]{2}$/.test(x)&&x[0]!==x[1])?v:[]}catch(e){return[]}};
+const save=()=>{try{localStorage.setItem("kolory",JSON.stringify(a))}catch(e){}};
+const draw=h=>{app.innerHTML=h;scrollTo(0,0);const f=app.querySelector("[tabindex='-1']");if(f)f.focus({preventScroll:true})};
+const on=(s,f)=>app.querySelectorAll(s).forEach(e=>e.onclick=()=>f(e));
+const li=x=>"<ul>"+x.map(i=>`<li>${i}</li>`).join("")+"</ul>";
+
+// 50% = tyle samo wyborów "najbardziej" co "najmniej"
+function score(list){const o={};K.forEach(k=>{let s=0;list.forEach(x=>{if(x[0]===k)s++;if(x[1]===k)s--});o[k]=Math.round((s+list.length)/(2*list.length)*100)});return o}
+const rank=o=>[...K].sort((x,y)=>o[y]-o[x]);
+const bars=o=>rank(o).map(k=>`<div class="bar ${k}"><span>${N[k]}</span><div class="track"><i style="width:${o[k]}%"></i></div><span>${o[k]}%</span></div>`).join("");
+const foot=`<footer class="mute"><p>To autorski test oparty na modelu czterech kolorów, przygotowany do użytku prywatnego. Nie jest to Insights Discovery® ani jego zamiennik i nie ma związku z firmą Insights. Wynik to punkt wyjścia do rozmowy, a nie diagnoza.</p></footer>`;
+
+function start(){
+ a=load();const n=a.length;
+ draw(`<h1 tabindex="-1">Jakim kolorem rozmawiasz?</h1>
+ <p>Jedno pytanie, cztery osoby: „O której się widzimy?”</p>
+ <div class="voices"><div class="R">18:00. Będę.</div><div class="Y">Koło szóstej! Albo wpadnij wcześniej, tyle mam do opowiadania!</div><div class="G">Mnie pasuje, kiedy Tobie wygodnie. Zjesz coś?</div><div class="B">18:10. Autobus jest o 17:42, a stolik mamy na 18:15.</div></div>
+ <p>Test ma ${Q.length} zestawy po cztery zdania. W każdym wskazujesz to, które pasuje do Ciebie najbardziej, a potem to, które pasuje najmniej. Odpowiadaj tak, jak jest, a nie tak, jak wypada.</p>
+ <p class="mute">Odpowiedzi zostają w Twojej przeglądarce i nigdzie nie są wysyłane.</p>
+ <button class="go" id="s">${n===Q.length?"Pokaż mój wynik":n?`Wróć do testu (${n+1} z ${Q.length})`:"Zacznij test"}</button>${n?`<button class="plain" id="r">Zacznij od nowa</button>`:""}<button class="plain" id="g">Jak rozmawiać z kolorami</button>${foot}`);
+ on("#s",()=>{most=null;a.length===Q.length?finish():ask()});
+ on("#r",()=>{a=[];save();most=null;ask()});
+ on("#g",()=>{res=null;me=me||"R";you=you||"B";guide()});
+}
+function ask(){
+ const i=a.length,order=[0,1,2,3].map(j=>(j*(i%2?3:1)+i*3+(i>>2))%4);
+ draw(`<div class="prog" role="img" aria-label="Zestaw ${i+1} z ${Q.length}">${Q.map((_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</div>
+ <p class="mute">${i<16?"Na co dzień":"Kiedy jest trudniej"}, ${i+1} z ${Q.length}</p>
+ <h2 class="ask" tabindex="-1">${most?"A które pasuje najmniej?":"Które zdanie najbardziej pasuje do Ciebie?"}</h2>
+ ${order.map(j=>`<button class="opt" data-k="${K[j]}" ${most===K[j]?"disabled":""}><span>${Q[i][j]}</span>${most===K[j]?"<b>najbardziej</b>":""}</button>`).join("")}
+ <button class="link" id="b">${most?"Zmień wybór":i?"Wróć do poprzedniego":"Wróć na początek"}</button>`);
+ on(".opt",e=>{const k=e.dataset.k;if(!most){most=k;ask()}else{a.push(most+k);most=null;save();a.length===Q.length?finish():ask()}});
+ on("#b",()=>{if(most)most=null;else if(i){a.pop();save()}else return start();ask()});
+}
+function finish(){location.hash="w="+a.map(x=>(K.indexOf(x[0])*4+K.indexOf(x[1])).toString(16)).join("");}
+function fromHash(){
+ const m=/^#w=([0-9a-f]{24})$/.exec(location.hash);if(!m)return null;
+ const l=[...m[1]].map(c=>{const v=parseInt(c,16);return K[v>>2]+K[v&3]});return l.every(x=>x[0]!==x[1])?l:null}
+function result(l){
+ res=score(l);const r=rank(res),st=score(l.slice(16)),sr=rank(st),d=score(l.slice(0,16)),dr=rank(d),p=P[r[0]];
+ const tie=res[r[0]]-res[r[1]]<=6;me=r[0];if(!you||you===me)you=me==="R"?"B":"R";
+ draw(`<section class="hero ${r[0]}"><h1 tabindex="-1">${tie?`${N[r[0]]} i ${N[r[1]].toLowerCase()}`:N[r[0]]}</h1><p>${p.lead}</p></section>
+ <h2>Wszystkie cztery kolory</h2>${bars(res)}
+ <p class="mute" style="margin-top:14px">Każdy kolor ma własną skalę od 0 do 100%, więc wyniki nie sumują się do stu. 50% to środek. Każdy z nas ma wszystkie cztery, w różnych proporcjach.</p>
+ <p>${tie?`Dwa pierwsze kolory są prawie równe, więc czytaj oba opisy. ${P[r[1]].lead}`:`Drugi w kolejności jest ${N[r[1]].toLowerCase()} i to on dopowiada resztę: ${P[r[1]].plus[0].charAt(0).toLowerCase()+P[r[1]].plus[0].slice(1)}`} Najmniej masz koloru, którym jest ${N[r[3]].toLowerCase()}. Osoby o takim kolorze potrzebują ${P[r[3]].need}, a Tobie najtrudniej o tym pamiętać.</p>
+ <h2>Co Ci wychodzi</h2>${li(p.plus)}
+ <h2>Na co uważać</h2>${li(p.minus)}
+ <h2>Kiedy jest trudniej</h2>${bars(st)}
+ <p style="margin-top:14px">${sr[0]===dr[0]?`W stresie zostajesz przy swoim kolorze, tylko mocniej.`:`Na co dzień prowadzi ${N[dr[0]].toLowerCase()}, a w stresie ${N[sr[0]].toLowerCase()}. Bliscy mogą wtedy nie wiedzieć, skąd ta zmiana.`} ${P[sr[0]].str}</p>
+ <div class="noprint" style="margin-top:34px"><button class="go" id="c">Kopiuj link do wyniku</button><button class="plain" id="pr">Drukuj</button><button class="plain" id="h">Strona startowa</button><p class="mute" id="msg" role="status">Link zawiera Twoje odpowiedzi. Wysyłasz go tylko temu, komu chcesz.</p></div>
+ <div id="pair"></div>${foot}`);
+ on("#c",async()=>{const m=document.getElementById("msg");try{await navigator.clipboard.writeText(location.href);m.textContent="Link skopiowany."}catch(e){m.textContent="Nie udało się skopiować. Skopiuj adres z paska przeglądarki."}});
+ on("#pr",()=>print());on("#h",home);pair();
+}
+function home(){history.pushState(null,"",location.pathname);start()}
+function guide(){draw(`<h1 tabindex="-1">Jak rozmawiać z kolorami</h1><div id="pair"></div><div style="margin-top:34px"><button class="go" id="h">Strona startowa</button></div>${foot}`);on("#h",start);pair()}
+function pair(){
+ const t=T[you],pk=(id,v)=>`<div class="pick noprint" id="${id}">${K.map(k=>`<button class="${k}" data-k="${k}" aria-pressed="${k===v}">${N[k]}</button>`).join("")}</div>`;
+ document.getElementById("pair").innerHTML=`<h2>${N[me]} rozmawia z ${INS[you]}</h2>
+ <p class="mute" style="margin:0">Ja jestem</p>${pk("me",me)}<p class="mute" style="margin:0">Rozmawiam z osobą</p>${pk("you",you)}
+ <h3>Gdzie zgrzyta</h3><p>${F[me+you]}</p>
+ <h3>Tak mów</h3>${li(t.do)}<h3>Tego unikaj</h3>${li(t.no)}
+ <div class="say ${you}"><div><b>Zamiast</b>„${t.bad}”</div><div class="ok"><b>Powiedz</b>„${t.ok}”</div></div>
+ <h3>Kiedy się kłócicie</h3><p>${t.fight}</p>
+ ${me!==you?`<h3>Rada dla drugiej strony</h3><p class="mute" style="margin-bottom:6px">Tu „Ty” oznacza Twojego rozmówcę. Pokaż mu ten fragment.</p><p>${F[you+me]}</p>`:""}`;
+ const hook=(id,f)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{f(b.dataset.k);pair();document.querySelector(`#${id} [aria-pressed=true]`).focus()});
+ hook("me",k=>me=k);hook("you",k=>you=k);
+}
+function route(){const l=fromHash();l?result(l):start()}
+addEventListener("hashchange",route);addEventListener("popstate",()=>{if(!location.hash)start()});route();
+</script>
+</body>
+</html>
